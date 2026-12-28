@@ -4,6 +4,12 @@
   const hint = $('hint');
   const controls = {
     home: ['Reset map', 'Return to the starting view and restore the default layers.', 'Home'],
+    nearby: [
+      'Explore nearby',
+      'Find landmarks, airports and ports near a city, a selected marker or the map center.',
+      'N',
+    ],
+    ranks: ['Rankings', 'Order places by the selected indicator and jump to a result.', 'K'],
     reports: ['Data report', 'Compare places, explore trends and open the data tables.'],
     share: [
       'Save this view',
@@ -11,16 +17,20 @@
     ],
     help: ['Map controls', 'See keyboard shortcuts and learn how to move around the map.', '?'],
     about: ['Almanac and sources', 'Check data sources, definitions and geographic coverage.'],
-    symbols: ['Place markers', 'Show or hide smaller cities, airports and ports.', 'R'],
+    symbols: ['Place markers', 'Show or hide town dots, airports, ports and landmarks.', 'R'],
     layers: [
       'Map layers',
-      'Choose which labels, borders and geographic features appear. The number counts enabled layers.',
+      'Switch rail, roads, ferries, landmarks and labels on or off. The number counts enabled layers.',
       'M',
     ],
     lenses: ['Map lenses', 'Color the map by an economic, social or political indicator.', 'L'],
     mini: ['Minimap', 'The frame marks your current view. Select a location to move there.'],
     compactMini: ['Minimap', 'Show or hide the overview map.'],
-    searchBox: ['Search', 'Find a city, country, region or district by name or code.', '/'],
+    searchBox: [
+      'Search',
+      'Find a place by name or an airport by code. Try AMS or Eiffel Tower.',
+      '/',
+    ],
   };
   const descriptions = {
     terrain: 'View the landscape, waterways and settlements without a statistical overlay.',
@@ -94,11 +104,25 @@
         title: el.textContent.replace('›', '').trim(),
         meaning: 'Zoom to ' + fullName(d.inside) + ' and see the places within it.',
       };
-    if (d.toggle)
+    if (d.toggle || d.preset) {
+      const [title, meaning] = d.toggle ? layerInfo[d.toggle] : presetHelp[d.preset];
+      return { title, meaning };
+    }
+    if (d.detail)
       return {
-        title: layerNames[d.toggle],
-        meaning: layers[d.toggle] ? 'Visible. Select to hide.' : 'Hidden. Select to show.',
+        title: 'Line detail',
+        meaning: {
+          main: 'Show only the most prominent mapped lines.',
+          auto: 'Reveal additional lines as you zoom closer.',
+          all: 'Show every available line at any zoom. Dense areas can be crowded.',
+        }[d.detail],
       };
+    if (controls[d.op]) {
+      const [title, meaning, shortcut] = controls[d.op];
+      return { title, meaning, shortcut };
+    }
+    if (d.op === 'fit')
+      return { title: 'Fit Europe', meaning: 'Zoom out while keeping your layers.' };
     if (el.classList.contains('close'))
       return {
         title:
@@ -114,7 +138,7 @@
     return { title, meaning, shortcut };
   }
   const selector =
-    '#bar button:not([data-result]),#searchBox [data-icon],#searchBox kbd,#dock button,#levels button,#magnify button,#mini,#compactMini,#lensList .lens,#lensList h3,#legend .seal,.close,[data-inside],[data-toggle]';
+    '#bar button:not([data-result]),#searchBox [data-icon],#searchBox kbd,#dock button,#levels button,#magnify button,#mini,#compactMini,#lensList .lens,#lensList h3,#legend .seal,.close,[data-inside],[data-toggle],[data-preset],[data-detail],.layerTools button';
   let anchor = null;
   function hide() {
     if (!anchor) return;
@@ -131,7 +155,7 @@
     if (!title) return;
     clearTip();
     anchor = el;
-    const glyph = el.querySelector('svg');
+    const glyph = el.querySelector('svg:not(.scene)');
     const color = el.style.color || 'var(--gold)';
     hint.style.setProperty('--tone', color);
     hint.innerHTML =
@@ -194,7 +218,7 @@
     (e) => {
       if (e.key === 'Escape' && anchor) {
         hide();
-        e.stopPropagation();
+        if (!openMenu && $('modal').hidden) e.stopPropagation();
         return;
       }
       hide();

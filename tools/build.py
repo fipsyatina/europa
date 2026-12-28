@@ -33,8 +33,9 @@ def render(country_data, local_data):
     # The report and map share the same national series and group definitions.
     core, marker, _ = report_js.partition('// REPORT ONLY')
     assert marker, 'Report code must follow the shared definitions'
-    scripts = ['levels.js', 'map.js', 'explore.js', 'ui.js', 'hints.js']
-    styles = ['atlas.css', 'local.css', 'explore.css', 'hints.css']
+    scripts = ['levels.js', 'layers.js', 'sites.js', 'networks.js', 'map.js',
+               'explore.js', 'ranks.js', 'ui.js', 'hints.js']
+    styles = ['atlas.css', 'local.css', 'explore.css', 'layers.css', 'ranks.css', 'hints.css']
     payload = '\n'.join([
         "const RAW=document.getElementById('national-data').textContent;",
         "const data=JSON.parse(RAW),ext=JSON.parse(document.getElementById('local-data').textContent);",

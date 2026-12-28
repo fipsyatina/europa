@@ -39,7 +39,7 @@ const out = path.resolve(__dirname, '..'),
     assert.equal(new Set(suggestions).size, suggestions.length);
     await page.keyboard.press('Escape');
     await click('#lenses');
-    assert.equal(await get('#lensList .lens').count(), 47);
+    assert.equal(await get('#lensList .lens').count(), 55);
     await see('Lenses');
     await click('#lensList [data-set="prices"]');
     await get('#when').selectOption('2023');
@@ -86,6 +86,7 @@ const out = path.resolve(__dirname, '..'),
     assert.doesNotMatch(await f.locator('body').innerText(), /[\u0400-\u052F]/);
     await click('#close');
     await click('#layers');
+    await click('.layerMore summary');
     await click('[data-op="examples"]');
     await f.locator('#exNo').waitFor();
     await checkPair('MT', 'NL');
@@ -149,7 +150,7 @@ const out = path.resolve(__dirname, '..'),
     await click('#home');
     await click('#lenses');
     const ids = await get('.lens').evaluateAll((a) => a.map((x) => x.dataset.set));
-    assert.equal(new Set(ids).size, 47);
+    assert.equal(new Set(ids).size, 55);
     await page.evaluate(async (ids) => {
       for (const id of ids) {
         const b = document.querySelector('#lensList [data-set="' + id + '"]');
@@ -165,7 +166,7 @@ const out = path.resolve(__dirname, '..'),
           throw Error('Missing histogram ' + id);
       }
     }, ids);
-    console.log('47 map modes verified');
+    console.log(ids.length, 'map modes verified');
     for (const [w, h] of [
       [1280, 720],
       [968, 700],

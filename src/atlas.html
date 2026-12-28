@@ -18,8 +18,10 @@
 <header id="bar">
 <button class="home" id="home" aria-label="Reset map"><i>★</i><b>Europe</b></button>
 <div id="yields" aria-label="Key indicators"></div>
-<div class="search" id="searchBox"><span data-icon="search"></span><input id="search" type="search" placeholder="Find a city or region" aria-label="Find a city, country or region" autocomplete="off" spellcheck="false"><kbd>/</kbd><div id="results" class="panel" hidden></div></div>
+<div class="search" id="searchBox"><span data-icon="search"></span><input id="search" type="search" placeholder="Find a city or region" aria-label="Find a place, airport, port or landmark" autocomplete="off" spellcheck="false"><kbd>/</kbd><div id="results" class="panel" hidden></div></div>
 <div id="tools">
+<button id="nearby" data-icon="nearby" aria-label="Explore nearby"></button>
+<button id="ranks" data-icon="bars" aria-label="Rankings"></button>
 <button id="reports" data-icon="bank" aria-label="Open report"></button>
 <button id="share" data-icon="share" aria-label="Save map, table or link"><span>Save</span></button>
 <button id="help" aria-label="Help">?</button>
@@ -27,7 +29,7 @@
 </div></header>
 <nav class="panel" id="dock" aria-label="Map controls">
 <button id="symbols" data-icon="gem" aria-label="Show place markers" aria-pressed="true"><span>Markers</span></button>
-<button id="layers" data-icon="map" aria-label="Map layers"><span>Map</span><em>5</em></button>
+<button id="layers" data-icon="layers" aria-label="Map layers" aria-controls="menu" aria-expanded="false"><span>Layers</span><em>8</em></button>
 <div id="quick"></div>
 <button id="lenses" data-icon="stack" aria-label="All lenses"><span>Lenses</span><b>▾</b></button>
 </nav>

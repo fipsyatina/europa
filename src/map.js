@@ -4,9 +4,7 @@ const canvas = $('atlas'),
   mc = mini.getContext('2d', { willReadFrequently: true });
 const defaults = { x: 456, y: 395, z: 1, l: 'terrain', year: 2024, lock: 0 },
   state = { ...defaults };
-const layers = { cities: true, borders: true, labels: true, water: true, rail: false, mini: true };
-let showSites = true,
-  W = 0,
+let W = 0,
   H = 0,
   dpr = 1,
   scale = 1,
@@ -66,9 +64,8 @@ const allLand = new Path2D();
 for (const o of Object.values(C)) allLand.addPath(o.path);
 const outside = new Path2D(data.land);
 const vectors = {};
-for (const k of ['lakes', 'rivers', 'rail'])
+for (const k of ['lakes', 'rivers'])
   vectors[k] = pairs(ext[k]).map(([r, d]) => [+r, new Path2D(d)]);
-const sites = ext.pois.sort((a, b) => a[4] - b[4]);
 const ocean = '#1a2e49';
 function tilework() {
   const { x0, y0, s, cols: w, rows: h, rgb } = ext.hex,
@@ -285,7 +282,11 @@ function world(c, k, small = false) {
     c.fill(allLand, 'evenodd');
     c.globalAlpha = 1;
   }
-  if (!small && (lev || state.z >= 2) && !reg() && (layers.borders || isLocal())) {
+  if (!small && terrain() && (layers.rail || layers.roads)) {
+    c.fillStyle = '#14273c55';
+    c.fill(allLand, 'evenodd');
+  }
+  if (!small && (lev || state.z >= 2) && !reg() && layers.borders) {
     const fine = lev >= 3 || (!lev && state.z >= 4.6);
     for (const l of fine ? [3, 2] : [2]) {
       c.strokeStyle =
@@ -325,20 +326,8 @@ function world(c, k, small = false) {
         c.stroke(p);
       }
   }
-  if (!small && layers.rail) {
-    for (const [rank, p] of vectors.rail)
-      if (rank <= (state.z < 1.5 ? 4 : state.z < 3 ? 5 : 7)) {
-        c.lineWidth = 1.55 / k;
-        c.strokeStyle = '#40272292';
-        c.stroke(p);
-        c.setLineDash([2 / k, 2.4 / k]);
-        c.lineWidth = 0.68 / k;
-        c.strokeStyle = '#f8e1ae';
-        c.stroke(p);
-        c.setLineDash([]);
-      }
-  }
-  if (layers.borders || !terrain()) {
+  if (!small && lineKeys.some((key) => layers[key])) drawNetworks(c, k);
+  if (layers.borders) {
     if (isLocal() && !small) {
       c.strokeStyle = '#291e1cca';
       c.lineWidth = 2.15 / k;
@@ -547,6 +536,9 @@ function plate(c, b) {
   }
   c.restore();
 }
+const temple = new Path2D(
+  'M-11 -3 0 -10 11 -3Z M-8 -1h3v7h-3Z M-1.5 -1h3v7h-3Z M5 -1h3v7H5Z M-10 7h20v2h-20Z',
+);
 function decals(c) {
   const z = state.z,
     narrow = W < 660;
@@ -589,7 +581,9 @@ function decals(c) {
     }
     decals.points = marks.map((row) => row[0]);
   } else decals.points = null;
+  if (markerStatus()) markSites(icons, true);
   if (layers.cities) {
+    const busy = layers.landmarks || lineKeys.some((k) => layers[k]);
     const h = narrow ? 17 : 19;
     c.font = 'bold ' + (10.4 * h) / 19 + 'px ' + serif;
     let order = visibleCities;
@@ -604,7 +598,11 @@ function decals(c) {
       )
         continue;
       if (
-        t.pop <= ((narrow ? 1500000 : 950000) * (smallAreas ? 1.24 : 1)) / z ** 1.62 &&
+        t.pop <=
+          ((narrow ? 1500000 : 950000) *
+            (smallAreas ? 1.24 : 1) *
+            (layers.rail || layers.roads ? 1.85 : 1)) /
+            z ** 1.62 &&
         !t.capital &&
         focus?.city !== t.id
       )
@@ -621,10 +619,12 @@ function decals(c) {
 
       const y = (
         dots || focus?.city === t.id
-          ? [y0 - 25, y0 + 25, y0]
-          : t.capital && t.pop > 1000000 && !narrow
-            ? [y0, y0 - 10, y0 + 10, y0 - 24, y0 + 24]
-            : [y0]
+          ? [y0 - 29, y0 + 29, y0, y0 - 43, y0 + 43]
+          : busy && (t.capital || t.pop > 650000)
+            ? [y0, y0 - 30, y0 + 30, y0 - 42, y0 + 42]
+            : t.capital && t.pop > 1000000 && !narrow
+              ? [y0, y0 - 10, y0 + 10, y0 - 24, y0 + 24]
+              : [y0]
       ).find(
         (y) => y > 11 && y < H - 12 && !touch(x, y, w, h, (narrow ? 4 : 6) + (z < 1.25 ? 1 : 0)),
       );
@@ -634,6 +634,39 @@ function decals(c) {
       plates.push(node);
       if (focus?.city === t.id && y !== y0)
         boxList.push({ x, y: y0, w: 14, h: 14, target: node.target });
+    }
+  }
+  const captions = [];
+  if (layers.landmarks || layers.airports) {
+    c.font = '600 11px ' + serif;
+    for (const [x, y, w, , , chosen, t] of icons) {
+      const text =
+        t.kind === 'l' && (z >= (narrow ? 3.2 : 1.9) || chosen)
+          ? t.poi
+          : t.iata && (chosen || (z >= 5 && (layers.rail || layers.roads)))
+            ? t.iata
+            : '';
+      if (!text) continue;
+      const width = Math.ceil(c.measureText(text).width) + 10;
+      const off = (width + w) / 2 + 3;
+      for (const [a, b] of [
+        [x + off, y],
+        [x - off, y],
+        [x, y + w / 2 + 13],
+        [x, y - w / 2 - 13],
+      ]) {
+        if (
+          a - width / 2 < 2 ||
+          a + width / 2 > W - 2 ||
+          b < 10 ||
+          b > H - 10 ||
+          touch(a, b, width, 17, 2)
+        )
+          continue;
+        boxList.push({ x: a, y: b, w: width, h: 17, target: t });
+        captions.push([a, b, width, text, t.kind]);
+        break;
+      }
     }
   }
   if (layers.labels) {
@@ -676,23 +709,14 @@ function decals(c) {
       }
     }
   }
-  if (showSites && !dots) {
+  if (markerStatus()) markSites(icons, false);
+  if (layers.towns && !dots) {
     const tryPut = (x, y, w, t, sym, color) => {
       if (!inView(x, y, 8) || touch(x, y, w, w, w > 9 ? 5 : 3)) return;
       const b = { x, y, w, h: w, target: t };
       boxList.push(b);
       icons.push([x, y, w, sym, color]);
     };
-    for (const [x, y, k, n, rank] of sites) {
-      if (rank > (z < 1.25 ? 8 : z < 2 ? 9 : 10)) continue;
-      tryPut(
-        ...xy(x, y),
-        12,
-        { poi: n, kind: k },
-        k === 'p' ? '⚓' : '✈',
-        k === 'p' ? '#30516a' : '#6d5339',
-      );
-    }
     for (const t of visibleCities) {
       if (t.pop < 125000 / z ** 1.23) continue;
       tryPut(
@@ -719,15 +743,29 @@ function decals(c) {
     c.fillText(s, 0, 0);
     c.restore();
   }
-  for (const [x, y, w, s, col] of icons) {
+  for (const [x, y, w, text, kind] of captions) {
+    rect(c, x - w / 2, y - 8.5, w, 17, 4, kind === 'l' ? '#302339f0' : '#2c2120e6', '#d2b37b', 0.8);
+    type(c, '600 11px ' + serif, '#fff3d4');
+    c.fillText(text, x, y + 0.5);
+  }
+  for (const [x, y, w, s, col, chosen] of icons) {
     c.save();
     c.shadowColor = '#151311a8';
     c.shadowOffsetY = 1;
     c.shadowBlur = 1;
-    dot(c, x, y, w / 2, col, '#b3a06a', 0.9);
+    if (chosen) dot(c, x, y, w / 2 + 3, '#121d29', '#ffdf88', 2);
+    dot(c, x, y, w / 2, col, s ? '#ffdf9a' : '#b3a06a', 1);
     c.shadowColor = 'transparent';
     if (!s) dot(c, x, y, 1.35, '#f3e8b6');
-    else if (s === '⚓') {
+    else if (s === 'temple') {
+      c.translate(x, y);
+      c.scale(w / 31, w / 31);
+      c.fillStyle = '#ffe5ae';
+      c.fill(temple);
+    } else if (s === '⚓') {
+      c.translate(x, y);
+      c.scale(w / 12, w / 12);
+      c.translate(-x, -y);
       c.lineWidth = 1;
       c.strokeStyle = '#e5edf0';
       c.beginPath();

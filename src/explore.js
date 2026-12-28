@@ -50,6 +50,7 @@ function autoZoom() {
   sync(true);
 }
 function zoomTo(item, closer = false) {
+  if (item.poi) return zoomToSite(item, closer);
   const t = atlasCities[item.city],
     k = item.code,
     o = t || areaOf(k);
@@ -454,26 +455,19 @@ function geoDetail(c, t, code) {
         ' mapped places in ' +
         esc(fullName(t.district || t.region || iso)) +
         '. Years vary.</p>';
-    const rad = Math.PI / 180,
-      dist = (u) =>
-        12742 *
-        Math.asin(
-          Math.min(
-            1,
-            Math.sqrt(
-              Math.sin(((u.lat - t.lat) * rad) / 2) ** 2 +
-                Math.cos(u.lat * rad) *
-                  Math.cos(t.lat * rad) *
-                  Math.sin(((u.lon - t.lon) * rad) / 2) ** 2,
-            ),
-          ),
-        );
     const nearby = cityOrder
       .filter((u) => u !== t && Math.abs(u.lat - t.lat) < 1.5 && Math.abs(u.lon - t.lon) < 3)
-      .map((u) => [u, dist(u)])
+      .map((u) => [u, distanceKm(t, u)])
       .filter((u) => u[1] < 100)
       .sort((a, b) => a[1] - b[1])
       .slice(0, 5);
+    txt +=
+      '<h3 class="section">Transport &amp; sights</h3>' +
+      byDistance(t, sites)
+        .slice(0, 3)
+        .map(([site, d]) => siteRow(site, d))
+        .join('') +
+      '<button class="crumb" data-op="nearby">Explore nearby ›</button>';
     txt += placeList(
       'Nearby · straight line',
       nearby.map(([u, d]) =>

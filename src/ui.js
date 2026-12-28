@@ -1,4 +1,8 @@
 const paths = {
+  layers:
+    'M4 3h3v7H4zM4 14h3v7H4zM1 9h9v5H1zM11 3h3v2h-3zM11 10h3v11h-3zM8 5h9v5H8zM18 3h3v11h-3zM18 19h3v2h-3zM15 14h9v5h-9z',
+  nearby:
+    'M11 0h2v3a9 9 0 0 1 8 8h3v2h-3a9 9 0 0 1-8 8v3h-2v-3a9 9 0 0 1-8-8H0v-2h3a9 9 0 0 1 8-8zM12 5a7 7 0 1 0 .01 0M12 9a3 3 0 1 0 .01 0',
   people:
     'M9 3a4 4 0 1 0 .01 0M1 21v-3a7.9 6.4 0 0 1 16 0v3M16 4a3.3 3.3 0 1 1-1 6a6 6 0 0 0 1-6m1 9q6 0 6 6v2h-4v-3z',
   green: 'M11 23h2v-5q6-1 6-7l-6 4v-3q6-1 6-7l-6 4V6l-1-6-2 6 1 3-6-4q0 6 6 7v3l-6-4q0 6 6 7z',
@@ -31,6 +35,10 @@ document
   .forEach((n) => n.insertAdjacentHTML('afterbegin', icon(n.dataset.icon)));
 const short = {
   terrain: 'Terrain',
+  loc3_migration: 'Net migration',
+  loc4_TT1057I: 'Cars per 1,000',
+  loc4_TT1010V: 'Public transit to work',
+  loc4_TT1007V: 'Cycling to work',
   prices: 'Prices',
   food: 'Food & drinks',
   housing: 'Housing',
@@ -73,14 +81,6 @@ const label = (id) => short[id] || M[id]?.uk,
   gi = ['coins', 'bars', 'people', 'flask', 'bank', 'map'],
   sym = (id) => (localInfo[id] ? 'map' : id === 'terrain' ? 'map' : gi[idx(id)]);
 const quick = ['terrain', 'population', 'prices', 'research'];
-const layerNames = {
-  cities: 'City banners',
-  labels: 'Country and region names',
-  borders: 'Borders',
-  water: 'Rivers and lakes',
-  rail: 'Railways',
-  mini: 'Minimap',
-};
 const topMetrics = [
   ['population', 'people', '#efead9'],
   ['renewables', 'green', '#a1cc56'],
@@ -169,6 +169,14 @@ const catalogue = [
     desc: (t.capital ? '★ ' : '') + 'City · ' + t.iso,
     match: norm(t.display + ' ' + t.alias + ' ' + name(t.iso)),
   })),
+  ...sites.map((t) => ({
+    item: t,
+    text: t.poi,
+    desc: siteLabel(t) + (t.iata ? ' · ' + t.iata : ''),
+    match: norm(
+      [t.poi, t.iata, siteLabel(t), t.category, t.kind === 'p' ? 'port of ' + t.poi : ''].join(' '),
+    ),
+  })),
   ...pairs(B).map(([k, o]) => ({
     item: { code: k },
     text: o.name,
@@ -183,8 +191,8 @@ function stateURL() {
       p.set(k, typeof state[k] === 'number' ? Math.round(state[k] * 100) / 100 : state[k]);
   if (focus?.code) p.set('place', focus.code);
   if (focus?.city != null) p.set('town', atlasCities[focus.city].uid);
-  if (!showSites) p.set('sites', '0');
-  for (const k of keys(layers)) if (layers[k] !== (k !== 'rail')) p.set(k, +layers[k]);
+  if (focus?.site) p.set('site', focus.site);
+  writeLayers(p);
   if (range >= 0) p.set('bin', range);
   return p.size ? '#' + p : '';
 }
@@ -210,12 +218,13 @@ function restore() {
     : years(state.l).includes(+q.get('year'))
       ? +q.get('year')
       : latest(state.l);
-  for (const k of keys(layers)) layers[k] = q.has(k) ? q.get(k) === '1' : k !== 'rail';
-  showSites = q.get('sites') !== '0';
+  readLayers(q);
   const code = q.get('place'),
     ci = cityById[q.get('town')]?.id;
   focus = Object.hasOwn(B, code) || Object.hasOwn(C, code) ? { code } : null;
   if (focus && ci != null && atlasCities[ci].iso === countryCode(focus)) focus.city = ci;
+  const site = sites[Number(q.get('site')) - 1];
+  if (site && layers[siteLayer[site.kind]]) focus = site;
   calibrate();
   range =
     !terrain() &&
@@ -342,8 +351,8 @@ function controls() {
         '</span></button>',
     )
     .join('');
-  $('symbols').setAttribute('aria-pressed', showSites);
-  $('layers').setAttribute('aria-pressed', Object.values(layers).some(Boolean));
+  $('symbols').setAttribute('aria-pressed', markerStatus());
+  updateLayerPanel();
   $('layers').querySelector('em').textContent = Object.values(layers).filter(Boolean).length;
   $('mini').hidden = !layers.mini;
   $('compactMini').hidden = !layers.mini;
@@ -366,6 +375,8 @@ function showMenu(k) {
     let categories = [
       ['Base map', ['terrain'], 'map'],
       ['Population', groups[2][1], 'people'],
+      ['Districts', ['loc3_density', 'loc3_gdp_pc', 'loc3_median_age', 'loc3_migration'], 'map'],
+      ['City transport', ['loc4_TT1079V', 'loc4_TT1057I', 'loc4_TT1010V', 'loc4_TT1007V'], 'bars'],
       ['Prices and income', groups[0][1], 'coins'],
       ['Economy', groups[1][1], 'bars'],
       ['Technology and energy', groups[3][1], 'flask'],
@@ -404,19 +415,8 @@ function showMenu(k) {
         .join('') +
       '</div>';
   } else if (k === 'layers') {
-    el.innerHTML =
-      cap('Map layers', 'menu') +
-      '<div class="list">' +
-      pairs(layerNames)
-        .map(([id, l]) => list('toggle', id, l, layers[id] ? '✓' : '○'))
-        .join('') +
-      list('op', 'fit', 'Fit Europe', '⤢') +
-      list('op', 'report', 'Compare and view tables') +
-      list('op', 'examples', 'Where does it flip?') +
-      list('op', 'share', 'Save') +
-      list('op', 'about', 'Almanac and sources') +
-      list('op', 'help', 'Help') +
-      '</div>';
+    el.className = 'panel layerMenu';
+    el.innerHTML = layerMenu();
   } else if (k === 'share') {
     el.innerHTML =
       cap('Save this view', 'menu') +
@@ -427,11 +427,20 @@ function showMenu(k) {
       '</div>';
   }
   controls();
+  if (k === 'layers') {
+    el.querySelector('.layerMore').ontoggle = (e) => {
+      if (e.target.open) e.target.scrollIntoView({ block: 'nearest' });
+    };
+    if (document.activeElement?.matches(':focus-visible'))
+      el.querySelector('[data-preset]').focus({ preventScroll: true });
+  }
 }
 function closeMenu() {
+  const returnTo = openMenu === 'layers' && $('menu').contains(document.activeElement);
   openMenu = '';
   $('menu').hidden = true;
   controls();
+  if (returnTo) $('layers').focus({ preventScroll: true });
 }
 function sync(redo = false) {
   gesture = false;
@@ -567,7 +576,7 @@ function detail() {
   const c = $('card');
   c.hidden = !focus;
   if (!focus) return;
-  const { code, city, poi, kind } = focus,
+  const { code, city, poi } = focus,
     t = atlasCities[city],
     rr = reg() ? R[code] : null,
     iso = countryCode(focus);
@@ -575,14 +584,7 @@ function detail() {
     geoDetail(c, t, code);
     return;
   }
-  if (poi) {
-    c.innerHTML =
-      cap(kind === 'p' ? 'Port' : 'Airport', 'card') +
-      '<div class="content"><p class="big">' +
-      esc(poi) +
-      '</p><small>Natural Earth · Map location only. Current operations are unverified.</small></div>';
-    return;
-  }
+  if (poi) return siteCard(c, focus);
   const y = isLocal() || terrain() || (!rr && reg()) ? 2024 : state.year;
   const expanded = isLocal() && scope() === targetLevel(code);
   let text = rr
@@ -624,9 +626,15 @@ function select(item, jump = false) {
   clearTip();
   clearSearch();
   focus = item;
+  if (item?.poi) activateSite(item);
   displayModeFor(item, jump);
   if (jump && item) zoomTo(item);
-  else if (item?.code && W < 660) {
+  else if (item?.poi && W < 660 && xy(item.x, item.y)[1] > H * 0.5) {
+    state.x = item.x;
+    state.y = item.y + (H * 0.2) / scale;
+  } else if (item?.poi && W >= 660 && xy(item.x, item.y)[0] < 360) {
+    state.x = item.x - 55 / scale;
+  } else if (item?.code && W < 660) {
     const t = atlasCities[item.city],
       o = t || areaOf(item.code);
     if (o && xy(...o.xy)[1] > H * 0.5) {
@@ -649,7 +657,7 @@ function tooltip(e, t, x, y) {
   const city = atlasCities[t.city],
     o = B[t.code],
     title = t.poi || city?.name || fullName(t.code);
-  let content = esc(t.kind === 'p' ? 'Port' : t.kind === 'a' ? 'Airport' : '');
+  let content = t.poi ? esc(siteCaption(t)) : '';
   if (city || (o && !reg())) {
     const l = city ? 4 : o.level,
       k = city ? city.code : t.code,
@@ -710,19 +718,24 @@ function searching() {
   clearTip();
   const s = norm($('search').value);
   const score = (o) =>
-    norm(o.text) === s || (o.item.code.toLowerCase() === s && o.item.city == null)
-      ? 0
-      : o.match.startsWith(s)
-        ? 1
-        : o.match.includes('|' + s) || o.match.includes(' ' + s)
-          ? 2
-          : 3;
+    o.item.iata?.toLowerCase() === s
+      ? -1
+      : norm(o.text) === s || (o.item.code?.toLowerCase() === s && o.item.city == null)
+        ? 0
+        : o.match.startsWith(s)
+          ? 1
+          : o.match.includes('|' + s) || o.match.includes(' ' + s)
+            ? 2
+            : 3;
   listResults = (
     s
       ? catalogue.filter((o) => o.match.includes(s)).sort((a, b) => score(a) - score(b))
-      : catalogue.filter((o) =>
-          o.item.city != null &&
-          ['Lisbon', 'Stockholm', 'Tallinn', 'Bologna', 'Rotterdam', 'Lyon', 'Valencia'].includes(o.text),
+      : catalogue.filter(
+          (o) =>
+            o.item.city != null &&
+            ['Lisbon', 'Stockholm', 'Tallinn', 'Bologna', 'Rotterdam', 'Lyon', 'Valencia'].includes(
+              o.text,
+            ),
         )
   ).slice(0, 9);
   let el = $('results');
@@ -805,6 +818,8 @@ function operation(k) {
     return;
   }
   closeMenu();
+  if (k === 'nearby') return openNearby();
+  if (k === 'ranks') return openRanks();
   if (k === 'about')
     modal(
       'Almanac · Europa',
@@ -812,7 +827,7 @@ function operation(k) {
         coverageText() +
         '<p>Choose a lens and a year to compare countries or EU regions. The hexagons show terrain texture. Each bar in the histogram counts places within a range. Select a bar to highlight them.</p><p>The top bar shows total population and the median for each other indicator across places with data. Totals include whole countries, even when only part of the country is in Europe. The years vary by indicator. Hover over a number to see its coverage and year. Select a place to see figures for its country.</p><p>' +
         cityNote +
-        ' Wartime displacement has particularly affected estimates for Ukrainian cities. Port, airport and railway symbols do not indicate whether a service is currently operating.</p><h3>Sources and coverage</h3><p>Country report, 2010–2024 · Eurostat, the World Bank, the European Parliament, EU institutions and NATO. Coverage varies by indicator. Use search to find places beyond the initial view. Open the report for the full definitions and sources.</p><p><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · NE1 shaded relief at 1:50 million, ports, airports and hydrography at 1:10 million. Lambert azimuthal equal-area projection. The atlas uses 2024 statistical boundaries and shows Crimea as part of Ukraine.</p><p>© EuroGeographics for the administrative boundaries. <a href="https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units" target="_blank" rel="noopener">GISCO terms</a> · Noncommercial use.</p><button class="action" data-op="report">Open report</button></div>',
+        ' Wartime displacement has particularly affected estimates for Ukrainian cities. Port, airport and railway symbols do not indicate whether a service is currently operating.</p><h3>Sources and coverage</h3><p>Country report, 2010–2024 · Eurostat, the World Bank, the European Parliament, EU institutions and NATO. Coverage varies by indicator. Use search to find places beyond the initial view. Open the report for the full definitions and sources.</p><p><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · NE1 shaded relief at 1:50 million, road, ferry, rail, port, airport and water features at 1:10 million. These generalized lines and historical transport markers do not show schedules or current service. Airport codes are cross-checked against <a target="_blank" rel="noopener" href="https://ourairports.com/data/">OurAirports</a>. The 98 selected landmarks use representative <a target="_blank" rel="noopener" href="https://www.wikidata.org/wiki/Property:P625">Wikidata coordinates</a> (CC0). Lambert azimuthal equal-area projection. The atlas uses 2024 statistical boundaries and shows Crimea as part of Ukraine.</p><p>© EuroGeographics for the administrative boundaries. <a href="https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units" target="_blank" rel="noopener">GISCO terms</a> · Noncommercial use.</p><button class="action" data-op="report">Open report</button></div>',
     );
   if (k === 'help')
     modal(
@@ -823,7 +838,9 @@ function operation(k) {
           ['+  −', 'Zoom in or out'],
           ['← ↑ → ↓', 'Pan the map'],
           ['L', 'All lenses'],
-          ['M', 'Map layers'],
+          ['M', 'Map layers and transport presets'],
+          ['N', 'Nearby sights, ports and airports'],
+          ['K', 'Rankings for this map'],
           ['R', 'Place markers'],
           ['T', 'Terrain'],
           ['Home', 'Reset view'],
@@ -918,7 +935,7 @@ function operation(k) {
     );
     type(c, '11px Arial', '#e6d9bb', 'left');
     c.fillText(
-      'Taras Shevchenko    ·    © EuroGeographics for the administrative boundaries    ·    Natural Earth · GeoNames · HDX · Eurostat · Statistics Poland · Ukrstat · Years vary',
+      'Taras Shevchenko · © EuroGeographics for the administrative boundaries · Natural Earth · GeoNames · HDX · Eurostat · Statistics Poland · Ukrstat · Wikidata · OurAirports · Years vary',
       10,
       H + 55,
       W - 20,
@@ -954,8 +971,7 @@ function reset() {
   Object.assign(state, defaults);
   range = -1;
   showLegend = true;
-  showSites = true;
-  for (const k of keys(layers)) layers[k] = k !== 'rail';
+  readLayers(new URLSearchParams());
   calibrate();
   sync(true);
 }
@@ -1074,10 +1090,9 @@ $('home').onclick = reset;
 $('reports').onclick = () => report();
 $('about').onclick = () => operation('about');
 $('help').onclick = () => operation('help');
-$('symbols').onclick = () => {
-  showSites = !showSites;
-  sync();
-};
+$('symbols').onclick = toggleMarkers;
+$('nearby').onclick = () => operation('nearby');
+$('ranks').onclick = () => operation('ranks');
 for (const k of ['layers', 'lenses', 'share']) $(k).onclick = () => showMenu(k);
 $('search').onfocus = searching;
 $('search').oninput = searching;
@@ -1119,6 +1134,11 @@ document.addEventListener('click', (e) => {
     zoomAt(W / 2, H / 2, +d.zoom > 0 ? 1.55 : 1 / 1.55);
     return;
   }
+  if (d.site) {
+    if (!$('modal').hidden) closeModal();
+    select(sites[+d.site - 1], true);
+    return;
+  }
   if (d.place) {
     goToPlace(d.place);
     return;
@@ -1153,12 +1173,7 @@ document.addEventListener('click', (e) => {
   }
   if (d.dismiss === 'menu') closeMenu();
   if (d.op) operation(d.op);
-  if (d.toggle) {
-    const id = d.toggle;
-    layers[id] = !layers[id];
-    b.querySelector('i').textContent = layers[id] ? '✓' : '○';
-    sync(true);
-  }
+  if (layerAction(d)) return;
   if (d.bin != null) {
     range = range === +d.bin ? -1 : +d.bin;
     sync(true);
@@ -1189,8 +1204,14 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === '?') operation('help');
+  if (e.code === 'KeyN') operation('nearby');
+  if (e.code === 'KeyK') operation('ranks');
   if (e.code === 'KeyR') $('symbols').click();
-  if (e.code === 'KeyM') showMenu('layers');
+  if (e.code === 'KeyM') {
+    showMenu('layers');
+    if (openMenu === 'layers')
+      $('menu').querySelector('[data-preset]').focus({ preventScroll: true });
+  }
   if (e.code === 'KeyL') showMenu('lenses');
   if (e.code === 'KeyT') chooseLayer('terrain');
   if (e.key === 'Home') {
@@ -1209,7 +1230,7 @@ document.addEventListener('keydown', (e) => {
 });
 function resize() {
   size();
-  $('search').placeholder = W < 660 ? 'Search' : 'Find a city or region';
+  $('search').placeholder = W < 660 ? 'Search' : 'Find a place or airport';
 }
 window.addEventListener('resize', resize);
 window.addEventListener('hashchange', restore);
