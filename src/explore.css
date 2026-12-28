@@ -1,0 +1,330 @@
+#levels,
+#magnify {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 2px;
+  z-index: 3;
+  top: var(--pad);
+  left: var(--pad);
+  border-color: #b29b6b;
+  background: linear-gradient(#2b384a, #151d28 95%);
+}
+#levels button,
+#magnify button {
+  height: 30px;
+  font: 13px var(--serif);
+  padding: 0 12px;
+  color: #eddfbd;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+#levels button:hover,
+#magnify button:hover {
+  background: #374862;
+}
+#levels button[aria-pressed='true'] {
+  color: #fff3d4;
+  border-color: #ccae6e;
+  box-shadow:
+    inset 0 1px 1px #fff3,
+    0 1px 3px #0007;
+  background: linear-gradient(#876c3b, #574124);
+}
+#magnify {
+  left: auto;
+  right: var(--pad);
+  flex-direction: column;
+}
+#magnify button {
+  font: 20px/1 Georgia;
+  width: 29px;
+  padding: 0;
+}
+#magnify button + button {
+  border-top: 1px solid #736849;
+  border-radius: 0 0 4px 4px;
+}
+#card {
+  top: calc(var(--h) + var(--pad) + 49px);
+  max-height: calc(100% - var(--h) - 247px);
+  width: 326px;
+}
+#card .content {
+  padding-top: 10px;
+}
+#card h2 {
+  line-height: 1.26;
+  overflow-wrap: anywhere;
+}
+.trail {
+  display: flex;
+  gap: 4px 7px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  color: #aa9979;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+.crumb,
+.loc i {
+  color: #f2d594;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+}
+.crumb:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.eyebrow,
+.asof {
+  font-size: 11.5px;
+  color: #cfc7b2;
+}
+.figure {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: #ddd5c2;
+}
+.figure strong {
+  font: 600 26px/1.26 var(--serif);
+  color: var(--gold);
+}
+.asof a,
+.reading a,
+.coords a,
+.compareRow a {
+  color: #c8c0ab;
+  text-decoration: none;
+}
+.asof a:hover,
+.reading a:hover,
+.compareRow a:hover,
+.coords a:hover {
+  text-decoration: underline;
+  color: var(--gold);
+}
+#card .note {
+  margin: 7px 0 0;
+}
+#card .section {
+  font: 600 14px/1.35 var(--serif);
+  color: #e4cc97;
+  margin: 14px 0 3px;
+}
+#card .section small {
+  display: inline;
+  margin-left: 4px;
+  color: #aba694;
+  font: 11px system-ui;
+}
+#card .reading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid #ffffff12;
+}
+#card .reading .stat {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+}
+#card .reading a {
+  font-size: 10px;
+}
+.reading.active {
+  background: #e5b04218;
+  box-shadow:
+    -5px 0 #e5b04218,
+    5px 0 #e5b04218;
+}
+#card .loc {
+  text-align: left;
+  justify-content: space-between;
+}
+#card .loc i {
+  font-style: normal;
+  padding-left: 4px;
+}
+#card summary {
+  color: #e3c88a;
+  cursor: pointer;
+  line-height: 2.5;
+}
+#card .actions {
+  margin-top: 9px;
+  gap: 5px;
+}
+#card .actions .action {
+  padding: 0 7px;
+  font-size: 12px;
+}
+#card .actions .explore {
+  flex-basis: 100%;
+}
+#card .coords {
+  margin: 12px 0 0;
+}
+#localMetric,
+#compareWith {
+  padding: 5px 6px;
+  font: 600 15px var(--serif);
+  max-width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+#compareWith {
+  width: 100%;
+  margin-bottom: 13px;
+}
+#modal .compareRow {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 6px;
+  border-bottom: 1px solid #fff2;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.compareRow b,
+.compareRow strong {
+  color: var(--gold);
+  text-align: right;
+}
+.compareRow b:first-child {
+  text-align: left;
+}
+.compareRow small {
+  font-weight: 400;
+}
+#toast {
+  font-size: 13px;
+  z-index: 16;
+}
+#legend {
+  width: 330px;
+}
+@media (min-width: 660px) and (max-width: 960px) {
+  #card {
+    max-height: calc(100% - var(--h) - 177px);
+    width: 304px;
+  }
+  #legend {
+    width: 310px;
+  }
+}
+@media (max-height: 620px) {
+  #mini {
+    display: none;
+  }
+  #card {
+    max-height: calc(100% - var(--h) - 130px);
+  }
+}
+@media (max-width: 659px) {
+  #levels {
+    right: 57px;
+    gap: 0;
+    max-width: 340px;
+  }
+  #levels button {
+    padding: 0 4px;
+    height: 34px;
+    font-size: 13px;
+    flex: 1;
+  }
+  #magnify button {
+    width: 29px;
+    height: 33px;
+  }
+  #card {
+    top: auto;
+    bottom: 60px;
+    width: calc(100% - 16px);
+    max-height: 42%;
+    z-index: 5;
+  }
+  #card .stat {
+    min-height: 34px;
+  }
+  #card .actions {
+    position: static;
+    background: none;
+    padding: 0;
+  }
+  #card .actions .action {
+    min-height: 35px;
+  }
+  #card .actions .explore {
+    flex-basis: auto;
+  }
+  #card .section {
+    margin-top: 10px;
+  }
+  #legend {
+    width: min(350px, 100vw - 16px);
+  }
+  #legend:has(~ #card:not([hidden])) {
+    display: none;
+  }
+  body:has(#card:not([hidden])) #compactMini {
+    display: none;
+  }
+  #localMetric {
+    font-size: 16px;
+  }
+  #credit {
+    font-size: 7.5px;
+  }
+  #results button {
+    min-height: 43px;
+  }
+  #modalContent .content {
+    padding: 13px;
+  }
+  #modal .compareRow {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  #levels button {
+    font-size: 12px;
+    padding: 0 2px;
+  }
+  #card .actions .explore {
+    flex-basis: 100%;
+  }
+}
+.placeName {
+  font: 600 14px var(--serif);
+  color: var(--gold);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-right: 1px solid #827350;
+  padding-right: 12px;
+}
+@media (max-width: 960px) {
+  body:has(#card:not([hidden])) #compactMini {
+    display: none;
+  }
+  .placeName {
+    max-width: 118px;
+  }
+}
+@media (max-width: 590px) {
+  .placeName {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (min-width: 660px) {
+  #legend:has(~ #card:not([hidden])) {
+    display: none;
+  }
+  #card {
+    width: 280px;
+  }
+}

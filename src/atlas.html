@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Europa · Europe Up Close — Taras Shevchenko</title>
+<meta name="description" content="A strategy-style atlas of Europe. Explore 50 countries and territories, compare regions and districts, and look up 14,967 cities and towns. Works offline.">
+<style>/*STYLE*/</style></head>
+<body>
+<main id="stage">
+<canvas id="atlas" tabindex="0" role="application" aria-label="Map of Europe. Use the arrow keys to pan, plus and minus to zoom, and slash to search."></canvas>
+<nav id="levels" class="panel" aria-label="Map detail">
+<button data-level="0">Countries</button><button data-level="2">Regions</button><button data-level="3">Districts</button><button data-level="4">Cities</button>
+</nav>
+<div class="panel" id="magnify"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button></div>
+<div id="tip" hidden></div>
+<button id="mini" class="panel" aria-label="Minimap"><canvas id="overview"></canvas></button>
+<button id="compactMini" class="panel" aria-label="Toggle minimap" data-icon="map"></button>
+<small id="credit">© EuroGeographics for the administrative boundaries · GeoNames · Natural Earth</small>
+</main>
+<header id="bar">
+<button class="home" id="home" aria-label="Reset map"><i>★</i><b>Europe</b></button>
+<div id="yields" aria-label="Key indicators"></div>
+<div class="search" id="searchBox"><span data-icon="search"></span><input id="search" type="search" placeholder="Find a city or region" aria-label="Find a city, country or region" autocomplete="off" spellcheck="false"><kbd>/</kbd><div id="results" class="panel" hidden></div></div>
+<div id="tools">
+<button id="reports" data-icon="bank" aria-label="Open report"></button>
+<button id="share" data-icon="share" aria-label="Save map, table or link"><span>Save</span></button>
+<button id="help" aria-label="Help">?</button>
+<button id="about" data-icon="book" aria-label="Almanac and sources"><span>Almanac</span></button>
+</div></header>
+<nav class="panel" id="dock" aria-label="Map controls">
+<button id="symbols" data-icon="gem" aria-label="Show place markers" aria-pressed="true"><span>Markers</span></button>
+<button id="layers" data-icon="map" aria-label="Map layers"><span>Map</span><em>5</em></button>
+<div id="quick"></div>
+<button id="lenses" data-icon="stack" aria-label="All lenses"><span>Lenses</span><b>▾</b></button>
+</nav>
+<div class="panel" id="legend" hidden></div>
+<aside id="card" class="panel" aria-live="polite" hidden></aside>
+<div id="menu" class="panel" hidden></div>
+<div id="modal" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="cap"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Close">×</button></div><div id="modalContent"></div></section></div>
+<div id="hint" role="tooltip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to explore the map.</noscript>
+/*SNAPSHOT*/
+<script>(()=>{ /*MAIN*/ })();</script></body></html>

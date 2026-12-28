@@ -1,0 +1,175 @@
+:root {
+  color-scheme: dark;
+  --ink: #f1e9d8;
+  --muted: #c0bbad;
+  --accent: #f2d394;
+  --paper: #172332;
+  --line: #48505a;
+  --sea: #213d58;
+  --a: #9dccf5;
+  --b: #f9b9bb;
+}
+body {
+  background: linear-gradient(130deg, #202e40, #151e2c 80%) fixed;
+}
+header {
+  height: 60px;
+}
+.logo {
+  font-size: 23px;
+  color: #edcf91;
+}
+.logo svg {
+  width: 30px;
+  filter: brightness(1.9) saturate(0.8);
+}
+.logo em {
+  color: #ecdab5;
+}
+.by {
+  font-size: 11px;
+}
+.pick h1 {
+  color: #f3ddb0;
+}
+nav {
+  border-color: #807151;
+}
+nav button {
+  color: #dfddd8;
+}
+nav button[aria-pressed='true'] {
+  background: none;
+  border-color: #e4c389;
+}
+header .opt button,
+.sourceBtn,
+.time button,
+.switch button,
+#explore,
+.zoom button {
+  border-color: #7c704f;
+  color: #f0d7a5;
+  background: linear-gradient(#2c3c4f, #1a2331);
+}
+.switch {
+  background: #121b28;
+  border-color: #544f46;
+}
+.switch button[aria-pressed='true'],
+#explore[aria-pressed='true'],
+button.xref[aria-pressed='true'] {
+  color: #ffe6a9;
+  background: linear-gradient(#625332, #4b412a);
+  border-color: #c3a36a;
+}
+.switch button {
+  box-shadow: none;
+}
+.canvas {
+  border-color: #766e58;
+}
+.canvas.map .subdued {
+  fill: #4c5353;
+  stroke: #9b9989;
+}
+.geo {
+  stroke: #eee2c6;
+}
+.mapLabel {
+  font-family: Georgia, serif;
+}
+.slot,
+.budget,
+.slot select,
+.budget input[type='number'],
+.year select,
+.axis input,
+.axis select,
+.zoom,
+.browse button,
+button.xref,
+.time button {
+  background: #111b29;
+  border-color: #4b5053;
+  color: #f4ead6;
+}
+.slot.active {
+  border-color: var(--color);
+}
+.slot button {
+  color: #16212e;
+}
+.slot button:hover:not(:disabled) {
+  color: white;
+}
+.year select {
+  color: #f2d394;
+}
+.budget {
+  background: #202e40;
+}
+.rel.is {
+  background: #2c4151;
+}
+.rel {
+  border-color: #414751;
+}
+#flag {
+  color: #e5cc91;
+}
+#trend svg text {
+  fill: #e2d9be;
+}
+#trend svg > path:not([fill]) {
+  stroke: #667179;
+}
+#trend svg path[stroke='#173d70'] {
+  stroke: #9dccf5;
+}
+#trend svg path[stroke='#962f5d'] {
+  stroke: #f9b9bb;
+}
+#trend circle[fill='#173d70'] {
+  fill: #9dccf5;
+}
+#trend circle[fill='#962f5d'] {
+  fill: #f9b9bb;
+}
+#table,
+th {
+  background: #192838;
+  color: #ece9d9;
+}
+th {
+  background: #2b3c4b;
+}
+th,
+td,
+#more,
+.time,
+.stories button {
+  border-color: #57584f;
+}
+#table tr[style] {
+  background: #33475d !important;
+}
+#line {
+  accent-color: #e0bf79;
+}
+#case button {
+  color: var(--ink);
+}
+button:hover:not(:disabled),
+button:focus-visible {
+  background: #394657;
+  color: #fff4d9;
+}
+#canvas.scatter {
+  background: #f4f3ec;
+}
+@media (max-width: 620px) {
+  .logo {
+    font-size: 19px;
+  }
+}

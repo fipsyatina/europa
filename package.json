@@ -1,0 +1,13 @@
+{
+  "name": "europa-offline-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A strategy-style atlas of Europe in one offline HTML file",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "test": "python3 tools/build.py --check && node tests/check.cjs && node tests/localcheck.cjs && node tests/hintcheck.cjs && node tests/hitcheck.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

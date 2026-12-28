@@ -1,0 +1,46 @@
+/* Fit long English names on compact screens. */
+#lensList .lens {
+  overflow-wrap: anywhere;
+}
+#legend .row h3 {
+  line-height: 1.13;
+}
+#credit {
+  letter-spacing: 0.08px;
+}
+@media (min-width: 1181px) and (max-width: 1260px) {
+  #credit {
+    left: 10px;
+    bottom: 2px;
+    font-size: 8px;
+  }
+  #mini {
+    bottom: 15px;
+  }
+}
+@media (max-width: 590px) {
+  #credit {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  #card .actions {
+    bottom: -4px;
+  }
+}
+@media (min-width: 781px) and (max-width: 1070px) {
+  .search {
+    width: 181px;
+  }
+  .search input {
+    font-size: 12px;
+  }
+  .search kbd {
+    display: none;
+  }
+}
+
+#legend .attribution {
+  font-size: 10px;
+  color: #c9c1ac;
+  margin-top: 3px;
+}
