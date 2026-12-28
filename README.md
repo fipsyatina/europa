@@ -2,9 +2,9 @@
 
 I saw [Andrej Karpathy’s USA Civ](https://karpathy.ai/usaciv/) and thought, “Wait, wouldn’t it be cool to have something like this for Europe?”
 
-So I made it. Then I zoomed in on Wrocław and the whole of Poland was still the same color.
+So I made it. 😅
 
-Anyway, that’s how my little map ended up with **14,967 cities and towns**. 😅
+The entire map, down to **14,967 cities and towns**, fits in a single HTML file.
 
 **[Download the offline atlas](https://github.com/fipsyatina/europa/raw/refs/heads/main/index.html)** · [Screenshots](#a-trip-across-the-map) · [Data and credits](docs/SOURCES.md) · [How it works](#how-it-works)
 
@@ -16,27 +16,25 @@ Save `index.html` and open it in your browser. The entire atlas works offline, i
 
 ## A trip across the map
 
-### Start in Wrocław
+### How far can you zoom in?
 
-Press `/`, type `Wroclaw` and hit Enter. Click **Dolnośląskie** in the city card, choose **Explore districts**, then switch the indicator to **GDP per capita**.
+Press `/`, search for `Spain` and choose **Explore regions**. Select **Cataluña**, then **Explore districts**. The map now shows the four provinces of Catalonia. Pick **Girona** and click **Explore cities** to see the towns inside it.
 
-In 2023, Wrocław city recorded **€30,200** per resident. The surrounding Wrocławski district recorded **€21,400**. That’s a difference of €8,800 across a boundary you can cross on your commute. The figures measure where output is produced, so commuters matter. [Eurostat regional accounts](https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en)
-
-![GDP per capita across Lower Silesia, with the five districts ranked on the left](docs/screenshots/lower-silesia.jpg)
-
-| What’s in the city card? | How does Wrocław compare with Wałbrzych? |
+| Spain by region | Catalonia by province |
 | --- | --- |
-| [![Wrocław population, cycle paths, car registrations and nearby towns](docs/screenshots/wroclaw.jpg)](docs/screenshots/wroclaw.jpg) | [![A side-by-side comparison of two Polish cities with dates for each observation](docs/screenshots/compare-cities.jpg)](docs/screenshots/compare-cities.jpg) |
+| [![Spain with its regions ranked by population](docs/screenshots/spain.jpg)](docs/screenshots/spain.jpg) | [![Population across Barcelona, Girona, Lleida and Tarragona](docs/screenshots/catalonia.jpg)](docs/screenshots/catalonia.jpg) |
 
-### Head east to Lviv
+### Bologna or Florence?
 
-Search for `Lviv` or `Львів`. The city, Lvivskyi Raion and Lviv Oblast are three different places in the data. Use the links above the city population to move between them.
+Search for `Bologna`, click **Compare** and pick **Florence**. In 2022, Bologna reported a **171 km** cycling network, compared with **90 km** in Florence. The dates beside the numbers open the source tables.
 
-| Ukraine’s regions | The seven districts of Lviv Oblast |
+| Bologna, Italy | Bologna and Florence side by side |
 | --- | --- |
-| [![Ukraine with 24 oblasts, Crimea and the cities of Kyiv and Sevastopol](docs/screenshots/ukraine.jpg)](docs/screenshots/ukraine.jpg) | [![The seven raions of Lviv Oblast, shaded by population](docs/screenshots/lviv-districts.jpg)](docs/screenshots/lviv-districts.jpg) |
+| [![Bologna’s population, cycle network and car registrations](docs/screenshots/bologna.jpg)](docs/screenshots/bologna.jpg) | [![Five city indicators for Bologna and Florence with the year of each observation](docs/screenshots/bologna-florence.jpg)](docs/screenshots/bologna-florence.jpg) |
 
-**A note on Ukraine.** The district counts are historical estimates from [1 January 2022](https://stat.gov.ua/sites/default/files/2026-09/zb_chnas_22.pdf#page=13), before the full-scale invasion. They cannot tell us how many people live there today. The map covers all 136 raions. The ten in Crimea have no comparable 2022 count and remain gray on this layer.
+Close the comparison, follow **Emilia-Romagna** in the city card and choose **Explore districts**. Switch the indicator to **GDP per capita**. In 2023, the Bologna district recorded €50,100 per resident and neighboring Ferrara recorded €30,200. This measures economic output where people work. Commuting can affect the figures. [Eurostat regional accounts](https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table?lang=en)
+
+![GDP per capita across the nine districts of Emilia-Romagna in northern Italy](docs/screenshots/emilia-romagna.jpg)
 
 ### Zoom back out
 
@@ -52,19 +50,25 @@ Switch between **Countries**, **Regions**, **Districts** and **Cities**. Each le
 
 ### Follow a number back to its source
 
-Hover over the blue flask in Poland’s top bar. The **1.56%** is the share of GDP spent on research and development in 2023. Click the icon to map the indicator. Click a year in a local card to open the corresponding source.
+Select **Sweden** and hover over the blue flask in the top bar. The **3.64%** tells you how much of Sweden’s GDP went to research and development in 2023. Click the flask to see how other countries compare.
 
 | What does that icon mean? | What else can I map? |
 | --- | --- |
-| [![The R&D tooltip showing the definition, year and value for Poland](docs/screenshots/poland-research.jpg)](docs/screenshots/poland-research.jpg) | [![The lenses menu with indicators grouped by subject](docs/screenshots/lenses.jpg)](docs/screenshots/lenses.jpg) |
+| [![Sweden’s R&D tooltip with the definition, year and value](docs/screenshots/sweden-research.jpg)](docs/screenshots/sweden-research.jpg) | [![The lenses menu with indicators grouped by subject](docs/screenshots/lenses.jpg)](docs/screenshots/lenses.jpg) |
 
-### Compare two places
+### Where does it flip?
 
-Open the report using the building icon. Try **Where does it flip?** to find pairs of countries where the cheaper country overall is more expensive for a particular category. You can inspect the series, change the year and export the underlying values as CSV.
+Would you pay more for groceries in Malta or in the Netherlands?
 
-| A basket in Ukraine and Poland | European Parliament turnout in Poland and Germany |
+In 2024, Malta had lower prices overall. For food and non-alcoholic drinks, the order reversed. With the EU average set to 100, Malta scored **112.2** and the Netherlands **98.1**. Open the report using the building icon and click **Where does it flip?** to try more pairs. [Eurostat price levels](https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en)
+
+![Malta and the Netherlands with overall and food price indices side by side](docs/screenshots/food-prices.jpg)
+
+Click **Where does it flip?** again to leave the examples. Then try a different pair, move the year slider or export the numbers as CSV.
+
+| What would a €100 basket cost in Portugal and Denmark? | How did election turnout differ in Belgium and Finland? |
 | --- | --- |
-| [![A price comparison with a basket calculator and timeline](docs/screenshots/report.jpg)](docs/screenshots/report.jpg) | [![The European Parliament turnout report with two national time series](docs/screenshots/turnout.jpg)](docs/screenshots/turnout.jpg) |
+| [![Consumer prices with a basket calculator for Portugal and Denmark](docs/screenshots/portugal-denmark.jpg)](docs/screenshots/portugal-denmark.jpg) | [![European Parliament election turnout in Belgium and Finland](docs/screenshots/belgium-finland.jpg)](docs/screenshots/belgium-finland.jpg) |
 
 ### On a phone
 
@@ -73,7 +77,7 @@ Pinch to zoom or use the plus and minus buttons. Tap a city to bring up its deta
 <p align="center">
   <img src="docs/screenshots/phone-terrain.jpg" width="31%" alt="Europe in portrait view">
   <img src="docs/screenshots/phone-density.jpg" width="31%" alt="District population density on a phone">
-  <img src="docs/screenshots/phone-lviv.jpg" width="31%" alt="Lviv city card and map on a phone">
+  <img src="docs/screenshots/phone-tallinn.jpg" width="31%" alt="Tallinn, Estonia, with its city card open on a phone">
 </p>
 
 ## How it works
@@ -110,6 +114,6 @@ node tools/screenshots.cjs
 
 ## Credits
 
-Built by [Taras Shevchenko](https://github.com/fipsyatina) with Codex. The idea and visual direction came from [Andrej Karpathy’s USA Civ](https://karpathy.ai/usaciv/). I also came across [Mathieu Astruc’s Europe-Civilization](https://github.com/lmveprog/Europe-Civilization) while getting this ready to share. It’s another take on the same idea.
+[Andrej Karpathy’s USA Civ](https://karpathy.ai/usaciv/) inspired the idea and visual style of EUROPA. For another take on Europe, see [Mathieu Astruc’s Europe-Civilization](https://github.com/lmveprog/Europe-Civilization).
 
-Data contributors include Eurostat, the World Bank, the European Parliament, Statistics Poland, Ukrstat, GeoNames, Natural Earth and HDX. © EuroGeographics for the administrative boundaries. [Sources, attribution and reuse terms](docs/SOURCES.md)
+Built with Codex. Data from Eurostat, the World Bank, the European Parliament, national statistical offices, GeoNames, Natural Earth and HDX. © EuroGeographics for the administrative boundaries. [Full credits, sources and reuse terms](docs/SOURCES.md)

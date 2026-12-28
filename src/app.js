@@ -74,6 +74,13 @@ const groups = [
 ];
 const idx = (id) => groups.findIndex((g) => g[1].includes(id)),
   regional = (id) => idx(id) === 5;
+// Shared by the map and its embedded report.
+const reportPairs = {
+  countries: ['PT', 'DK'],
+  regions: ['CZ01', 'AT13'],
+  turnout: ['BE', 'FI'],
+  reversal: ['MT', 'NL', 'food'],
+};
 // REPORT ONLY
 const colors = ['#d9ece9', '#aedbd3', '#78c5c1', '#3d9baf', '#246e96', '#204970', '#172d49'];
 const split = ['#12566a', '#237e89', '#75bbb5', '#eee5c7', '#eebe86', '#d97a53', '#a43d36'];
@@ -105,8 +112,8 @@ const breaks = {
 const def = {
   id: 'prices',
   year: 2024,
-  a: 'UA',
-  b: 'PL',
+  a: reportPairs.countries[0],
+  b: reportPairs.countries[1],
   view: 'map',
   x: 'gdp_ppp',
   which: 'a',
@@ -196,8 +203,9 @@ function restore() {
   if (Object.hasOwn(M, q.x)) S.x = q.x;
   S.year = yrs(here()).includes(+q.year) ? +q.year : yrs(here()).at(-1);
   S.which = q.which === 'b' ? 'b' : 'a';
-  S.a = Object.hasOwn(places(), q.a) ? q.a : isR() ? 'PL51' : 'UA';
-  S.b = Object.hasOwn(places(), q.b) ? q.b : isR() ? 'PL91' : 'PL';
+  const pair = isR() ? reportPairs.regions : reportPairs.countries;
+  S.a = Object.hasOwn(places(), q.a) ? q.a : pair[0];
+  S.b = Object.hasOwn(places(), q.b) ? q.b : pair[1];
   if (S.a === S.b) S.b = keys(places()).find((x) => x !== S.a);
   S.z = valid(q.z, 1, 28, 1);
   S.cx = valid(q.cx, -2500, 3500, def.cx);
@@ -220,8 +228,8 @@ function resetZoom() {
   S.cx = def.cx;
   S.cy = def.cy;
 }
-let previous = ['UA', 'PL'],
-  regPair = ['PL51', 'PL91'];
+let previous = reportPairs.countries,
+  regPair = reportPairs.regions;
 function change(id, forceYear) {
   const was = isR(),
     now = regional(id);
@@ -925,7 +933,7 @@ function details() {
     S.id === 'research' && S.year === 2024
       ? 'See more data for 2023'
       : S.id === 'turnout' && S.year === 2024 && (a == null || b == null)
-        ? 'Compare Poland and Germany'
+        ? 'Compare ' + reportPairs.turnout.map(name).join(' and ')
         : '';
   $('altYear').hidden = !suggest;
   $('altYear').textContent = suggest;
@@ -1186,8 +1194,15 @@ document.querySelector('.stories').onclick = (e) => {
     ...def,
     ...[
       { id: 'food' },
-      { id: 'rgdp', a: 'PL51', b: 'PL91', z: 3.65, cx: 510, cy: 357 },
-      { id: 'turnout', a: 'PL', b: 'DE' },
+      {
+        id: 'rgdp',
+        a: reportPairs.regions[0],
+        b: reportPairs.regions[1],
+        z: 3.65,
+        cx: 471,
+        cy: 407,
+      },
+      { id: 'turnout', a: reportPairs.turnout[0], b: reportPairs.turnout[1] },
     ][i],
   };
   $('query').value = '';
@@ -1218,9 +1233,9 @@ $('csv').onclick = () => {
 const examples = [];
 const points = (place, id) => Math.round(datum(place, id, 2024) * 10);
 const featured = [
-  'PL-CZ-dining',
-  'UA-BG-clothes',
-  'MT-NL-food',
+  reportPairs.reversal.join('-'),
+  'SE-IE-clothes',
+  'FR-LU-transport',
   'DE-NO-fuel',
   'TR-CZ-vehicles',
   'IE-IS-housing',
@@ -1286,8 +1301,7 @@ $('exPart').onclick = () => openExample(S.example);
 $('altYear').onclick = () => {
   if (S.id === 'research') setYear(2023);
   else {
-    S.a = 'PL';
-    S.b = 'DE';
+    [S.a, S.b] = reportPairs.turnout;
     paint();
   }
 };

@@ -721,7 +721,8 @@ function searching() {
     s
       ? catalogue.filter((o) => o.match.includes(s)).sort((a, b) => score(a) - score(b))
       : catalogue.filter((o) =>
-          ['Kyiv', 'Wrocław', 'Wroclaw', 'Warsaw', 'Paris', 'Berlin', 'Prague'].includes(o.text),
+          o.item.city != null &&
+          ['Lisbon', 'Stockholm', 'Tallinn', 'Bologna', 'Rotterdam', 'Lyon', 'Valencia'].includes(o.text),
         )
   ).slice(0, 9);
   let el = $('results');
@@ -766,8 +767,9 @@ function closeModal() {
 }
 function report(examples = false) {
   let id = isLocal() ? countryMetric(metricKey()) : terrain() ? 'prices' : state.l;
-  const key = reg() ? (R[focus?.code] ? focus.code : 'PL51') : countryCode(focus) || 'UA',
-    second = reg() ? (key === 'PL91' ? 'PL51' : 'PL91') : key === 'PL' ? 'DE' : 'PL';
+  const pair = reg() ? reportPairs.regions : reportPairs.countries,
+    key = reg() ? (R[focus?.code] ? focus.code : pair[0]) : countryCode(focus) || pair[0],
+    second = key === pair[1] ? pair[0] : pair[1];
   const p = new URLSearchParams({
     a: key,
     b: second,
@@ -775,10 +777,11 @@ function report(examples = false) {
     year: isLocal() ? latest(id) : state.year,
   });
   if (examples) {
-    p.set('id', 'dining');
+    const [a, b, category] = reportPairs.reversal;
+    p.set('id', category);
     p.set('year', 2024);
-    p.set('a', 'PL');
-    p.set('b', 'CZ');
+    p.set('a', a);
+    p.set('b', b);
     p.set('example', 1);
   }
   modal('Data report', '<iframe id="report" title="Europe Up Close · Full report"></iframe>', true);

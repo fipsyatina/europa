@@ -33,6 +33,11 @@ const out = path.resolve(__dirname, '..'),
     await frames();
     assert.equal(await get('#yields button').count(), 7);
     await see('Europa-EN');
+    await page.keyboard.press('/');
+    const suggestions = await get('#results [data-result] b').allTextContents();
+    assert.ok(suggestions.includes('Lisbon') && suggestions.includes('Bologna'));
+    assert.equal(new Set(suggestions).size, suggestions.length);
+    await page.keyboard.press('Escape');
     await click('#lenses');
     assert.equal(await get('#lensList .lens').count(), 47);
     await see('Lenses');
@@ -54,20 +59,27 @@ const out = path.resolve(__dirname, '..'),
     await click('#reports');
     const f = page.frameLocator('#report');
     await f.locator('#va').waitFor();
-    assert.equal(await f.locator('#va').innerText(), '44.8');
+    const checkPair = async (a, b) => {
+      assert.equal(await f.locator('#a').inputValue(), a);
+      assert.equal(await f.locator('#b').inputValue(), b);
+    };
+    await checkPair('PT', 'DK');
+    assert.equal(await f.locator('#va').innerText(), '85.9');
     await see('Report');
     assert.equal(await f.locator('html').getAttribute('lang'), 'en');
-    assert.equal(await f.locator('#vb').innerText(), '71.3');
+    assert.equal(await f.locator('#vb').innerText(), '141.6');
     await f.locator('#amount').fill('250');
-    assert.match(await f.locator('#receipt').innerText(), /112.00/);
+    assert.match(await f.locator('#receipt').innerText(), /214\.75/);
     await f.locator('[data-view="table"]').click();
     await f.locator('#query').fill('Ukraine');
     assert.equal(await f.locator('#table tbody tr').count(), 1);
     await f.locator('[data-view="scatter"]').click();
     assert.ok((await f.locator('#map circle').count()) > 30);
     await f.locator('[data-story="1"]').click();
-    assert.match(await f.locator('#va').innerText(), /83%/);
+    await checkPair('CZ01', 'AT13');
+    assert.match(await f.locator('#va').innerText(), /192%/);
     await f.locator('[data-story="2"]').click();
+    await checkPair('BE', 'FI');
     assert.match(await f.locator('#title').innerText(), /turnout/i);
     await f.locator('[data-id="seat0"]').click();
     assert.match(await f.locator('#title').innerText(), /EPP/);
@@ -76,6 +88,7 @@ const out = path.resolve(__dirname, '..'),
     await click('#layers');
     await click('[data-op="examples"]');
     await f.locator('#exNo').waitFor();
+    await checkPair('MT', 'NL');
     assert.equal(await f.locator('#exNo').innerText(), '1 / 239');
     await click('#close');
     for (const k of ['png', 'csv']) {
